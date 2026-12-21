@@ -1,0 +1,4 @@
+backend/safepath.db
+__pycache__/
+.env
+*.pyc

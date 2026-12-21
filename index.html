@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Everyday city navigation with risk-aware routes and nearby safe havens.">
+  <title>SafePath+ — Night navigation for Kanpur</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="preview-stage">
+    <p class="preview-caption">
+      <span class="preview-caption-label">PHONE PREVIEW <i>·</i> 412 PX</span>
+      <button id="preview-toggle" class="preview-mode-toggle" type="button" aria-pressed="false">Full-width preview</button>
+    </p>
+
+    <section id="app-shell" aria-label="SafePath+ navigation app">
+      <div class="map-underlay" aria-hidden="true">
+        <div class="map-park"></div>
+        <div class="map-road road-a"></div>
+        <div class="map-road road-b"></div>
+        <div class="map-road road-c"></div>
+        <div class="map-road road-d"></div>
+        <div class="map-road road-e"></div>
+        <div class="map-road road-f"></div>
+        <span class="map-label label-market">Phool Bagh</span>
+        <span class="map-label label-station">Central Station</span>
+        <span class="map-label label-road">Mall Road</span>
+        <span class="map-label label-river">Ganga</span>
+        <span class="map-route"></span>
+        <span class="map-pin pin-start"><span></span></span>
+        <span class="map-pin pin-end"><span></span></span>
+      </div>
+
+      <div id="map-wrap" class="map-wrap" aria-label="Map showing the route across Kanpur">
+        <canvas id="map-canvas" aria-label="Interactive city map" role="img"></canvas>
+      </div>
+
+      <header class="top-bar">
+        <a class="brand-lockup" href="#" aria-label="SafePath+ home">
+          <svg class="brand-mark" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+            <path d="M16 2.75 28 7.3v9.1c0 8.2-5.3 13.7-12 17.1C9.3 30.1 4 24.6 4 16.4V7.3L16 2.75Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            <path d="M16 10.1c-3.1 0-5.6 2.5-5.6 5.6 0 4.1 5.6 9.2 5.6 9.2s5.6-5.1 5.6-9.2c0-3.1-2.5-5.6-5.6-5.6Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            <circle cx="16" cy="15.7" r="1.7" fill="currentColor"/>
+          </svg>
+          <span class="brand-copy">
+            <span class="brand-name">SafePath<span>+</span></span>
+            <span class="brand-subtitle">Kanpur</span>
+          </span>
+        </a>
+        <button class="sos-button" type="button" aria-label="Open emergency SOS confirmation">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 6v4.6M10 14h.01M8.25 3.2 2.3 13.5A1.7 1.7 0 0 0 3.77 16h12.46a1.7 1.7 0 0 0 1.47-2.5L11.75 3.2a2 2 0 0 0-3.5 0Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          SOS
+        </button>
+      </header>
+
+      <section id="time-strip" class="time-strip" role="group" aria-label="Time of day safety assessment">
+        <span class="time-strip-label">Leave at:</span>
+        <div class="time-strip-options">
+          <button class="time-slot-button" type="button" data-time="5pm" aria-pressed="false">5 PM</button>
+          <button class="time-slot-button" type="button" data-time="10pm" aria-pressed="true">10 PM</button>
+          <button class="time-slot-button" type="button" data-time="1am" aria-pressed="false">1 AM</button>
+        </div>
+      </section>
+
+      <aside class="map-controls" aria-label="Map controls">
+        <button class="map-control" type="button" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        </button>
+        <button class="map-control" type="button" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        </button>
+        <button class="map-control" type="button" aria-label="Center map on current location">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        </button>
+        <button class="map-control" type="button" aria-label="Show coverage areas" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 4 7-1 2.5 6-4 5-6-2V4ZM13 3l7.5 3v6l-7.5-3-2.5-6ZM3 12l6 2 4-5 7.5 3-1 8-7-1-3.5-5-6 2V12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+        </button>
+      </aside>
+
+      <div class="map-legend" aria-label="Map legend">
+        <span class="legend-item"><i class="legend-dot safe"></i>Safer</span>
+        <span class="legend-item"><i class="legend-dot moderate"></i>Moderate</span>
+        <span class="legend-item"><i class="legend-dot hazard"></i>Higher risk</span>
+      </div>
+      <aside id="map-deviation-alert" class="map-deviation-alert" role="alert" hidden></aside>
+
+      <section id="bottom-sheet" class="bottom-sheet" aria-label="Route details and settings">
+        <button class="sheet-handle" type="button" aria-label="Expand route details" aria-expanded="false">
+          <span></span>
+        </button>
+        <div class="sheet-heading">
+          <div>
+            <p class="eyebrow">YOUR TRIP</p>
+            <h1>Choose a route</h1>
+          </div>
+        </div>
+
+        <div class="tab-panels">
+          <section id="panel-routes" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-routes">
+            <p id="time-context" class="time-context planner-time-context" aria-live="polite" hidden></p>
+          </section>
+          <section id="panel-safestop" class="tab-panel" role="tabpanel" aria-labelledby="tab-safestop" hidden></section>
+          <section id="panel-companion" class="tab-panel" role="tabpanel" aria-labelledby="tab-companion" hidden></section>
+          <section id="panel-model" class="tab-panel model-panel" role="tabpanel" aria-labelledby="tab-model" hidden>
+            <header class="model-header">
+              <span class="model-header-kicker">MODEL LAB</span>
+              <h2>SafePath+ Engine &amp; Verification</h2>
+              <p>Behind-the-scenes math, model audit &amp; test suite</p>
+            </header>
+            <section id="panel-math" class="model-section" aria-label="Model parameters, formulas, and route analysis"></section>
+            <section id="panel-verify" class="model-section" aria-label="Automated verification and data provenance">
+              <h2 class="model-section-title">Section E · Automated Verification</h2>
+              <div class="verify-body">
+                <header class="verify-heading">
+                  <div>
+                    <h2>Automated Verification · 12 Tests</h2>
+                    <p>Deterministic checks against the illustrative 10 PM baseline.</p>
+                  </div>
+                  <output id="verify-summary" class="verify-summary" role="status" aria-live="polite">Running checks…</output>
+                </header>
+                <p id="verify-run-time" class="verify-run-time">Checks run locally in this browser.</p>
+                <div class="verify-actions">
+                  <button id="verify-rerun" class="button button-outline" type="button">Re-run all checks</button>
+                  <button id="verify-export" class="button button-primary" type="button">Export Audit JSON</button>
+                </div>
+                <ol id="verify-results" class="verify-results" aria-label="Twelve automated verification checks"></ol>
+                <section class="verify-transparency" aria-labelledby="verify-transparency-title">
+                  <h3 id="verify-transparency-title">Data Transparency</h3>
+                  <p><strong>Illustrative sample:</strong> Street geometry, hazard scores, incident priors, travel times, haven availability, and time modifiers are synthetic inputs—not measured crime statistics or verified business hours.</p>
+                  <p><strong>Verified helplines:</strong> 112, 1090, 181, 108/102, 101, and 1098 are listed from official Uttar Pradesh and Government of India directories. Calling is user-initiated; no alerts are sent.</p>
+                </section>
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <nav id="bottom-nav" class="bottom-nav" role="tablist" aria-label="Main navigation">
+        <button id="tab-routes" class="nav-tab is-active" type="button" role="tab" aria-controls="panel-routes" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20V6.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.75"/></svg><span>Routes</span>
+        </button>
+        <button id="tab-safestop" class="nav-tab" type="button" role="tab" aria-controls="panel-safestop" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 9h6M12 6v6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>Safe-Stop</span>
+        </button>
+        <button id="tab-companion" class="nav-tab" type="button" role="tab" aria-controls="panel-companion" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3" stroke="currentColor" stroke-width="1.75"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M12 10v6m-2-2 2 2 2-2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Safety</span>
+        </button>
+        <button id="tab-model" class="nav-tab" type="button" role="tab" aria-controls="panel-model" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5h16M6.5 16V9M12 16V4.5M17.5 16v-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="6.5" cy="7" r="1.5" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="3" r="1.5" stroke="currentColor" stroke-width="1.75"/><circle cx="17.5" cy="10" r="1.5" stroke="currentColor" stroke-width="1.75"/></svg><span>Model</span>
+        </button>
+      </nav>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      <div id="sos-modal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="sos-title" hidden>
+        <div class="modal-card">
+          <h2 id="sos-title">Emergency SOS</h2>
+        </div>
+      </div>
+      <div id="checkin-modal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="checkin-title" hidden>
+        <div class="modal-card"></div>
+      </div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
