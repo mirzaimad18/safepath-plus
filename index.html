@@ -60,9 +60,33 @@
       <section id="time-strip" class="time-strip" role="group" aria-label="Time of day safety assessment">
         <span class="time-strip-label">Leave at:</span>
         <div class="time-strip-options">
-          <button class="time-slot-button" type="button" data-time="5pm" aria-pressed="false">5 PM</button>
-          <button class="time-slot-button" type="button" data-time="10pm" aria-pressed="true">10 PM</button>
-          <button class="time-slot-button" type="button" data-time="1am" aria-pressed="false">1 AM</button>
+          <button class="time-slot-button time-slot-day" type="button" data-time="5pm" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+            <span>5 PM</span>
+          </button>
+          <button class="time-slot-button time-slot-dusk" type="button" data-time="10pm" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17.5h18M5 17.5a7 7 0 0 1 14 0M12 3v3m-8 7h3m10 0h3M6.35 7.35l2.12 2.12m7.06 0 2.12-2.12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>10 PM</span>
+          </button>
+          <button class="time-slot-button time-slot-night" type="button" data-time="1am" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.4 15.1A8.4 8.4 0 0 1 8.9 3.6 8.5 8.5 0 1 0 20.4 15.1Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m17 4 .6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6L17 4Z" fill="currentColor"/></svg>
+            <span>1 AM</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="navigation-banner" class="navigation-banner" aria-live="polite" hidden>
+        <div class="navigation-banner-top">
+          <span class="navigation-live-indicator"></span>
+          <span id="navigation-status">Walking via GT Road</span>
+          <strong id="navigation-eta">11 min left</strong>
+        </div>
+        <div class="navigation-banner-bottom">
+          <span id="navigation-safety">86 / 100 Safe</span>
+          <div class="navigation-progress-track" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="navigation-progress"></i>
+          </div>
+          <span id="navigation-progress-label">0%</span>
         </div>
       </section>
 
@@ -161,6 +185,9 @@
         </div>
       </div>
       <div id="checkin-modal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="checkin-title" hidden>
+        <div class="modal-card"></div>
+      </div>
+      <div id="issue-modal" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="issue-title" hidden>
         <div class="modal-card"></div>
       </div>
     </section>

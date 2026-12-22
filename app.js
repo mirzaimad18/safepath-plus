@@ -689,16 +689,16 @@
     block: "#E8E6DF",
     park: "#DDE7D5",
     canal: "#CFE0EC",
-    blue: "#1A5F9E",
-    green: "#18794E",
-    amber: "#B76E00",
-    red: "#B42318",
+    blue: "#2563EB",
+    green: "#059669",
+    amber: "#D97706",
+    red: "#E11D48",
     mutedRoad: "#8A9094",
     ink: "#313941",
     muted: "#65717A",
     white: "#FFFFFF"
   };
-  const HAVEN_COLORS = ["#9BBDA2", "#A9BDCF", "#D5C7A2", "#C6B9AF"];
+  const HAVEN_COLORS = ["#0EA5E9", "#10B981", "#F59E0B", "#FB923C"];
   const ROAD_WIDTHS = { arterial: 4.2, street: 3.1, lane: 2.2, walkway: 1.7 };
   const GRAPH_NODES = Object.values(engine.NODES);
   const HAVENS = GRAPH_NODES.filter((node) => node.kind === "haven");
@@ -706,9 +706,9 @@
     [haven.id, engine.getEffectiveHaven(haven, engine.state.activeTime).open]));
   const HAVEN_OVERRIDES = new Map();
   const MAP_PALETTES = {
-    "5pm": { parchment: "#F5F3EB", block: "#EAE8E0", blockEdge: "#E0DED6", park: "#E0E9D9", parkEdge: "#D2DDCA", canal: "#CFE0EC" },
-    "10pm": { parchment: "#E8ECF0", block: "#DFE4E8", blockEdge: "#D4DBE1", park: "#DBE5D8", parkEdge: "#CCD8CA", canal: "#C7D9E5" },
-    "1am": { parchment: "#DDE3EB", block: "#D2DAE3", blockEdge: "#C6D0DB", park: "#D2DFD3", parkEdge: "#C4D3C5", canal: "#C4D6E4" }
+    "5pm": { parchment: "#F7F5EC", block: "#EDEADF", blockEdge: "#DDD9CC", park: "#CFE7CE", parkEdge: "#B9D9BA", canal: "#77C7E8", roadCasing: "#FFFDF7", lamp: "#F59E0B" },
+    "10pm": { parchment: "#DCE5ED", block: "#C9D5E0", blockEdge: "#B7C5D2", park: "#AFC9B5", parkEdge: "#92B59F", canal: "#72B4D4", roadCasing: "#F7FAFC", lamp: "#FBBF24" },
+    "1am": { parchment: "#17283D", block: "#21344B", blockEdge: "#31475F", park: "#244A45", parkEdge: "#32615A", canal: "#245A78", roadCasing: "#344962", lamp: "#A7F3D0" }
   };
   const MAP_BLOCKS = [
     [[55, 200], [115, 190], [125, 250], [65, 265]],
@@ -841,7 +841,13 @@
   function fillWorldPolygon(points, fill, stroke) {
     traceWorldPolygon(points);
     context.fillStyle = fill;
+    context.shadowColor = "rgba(17, 34, 48, 0.10)";
+    context.shadowBlur = engine.state.activeTime === "5pm" ? 2.5 : 1.2;
+    context.shadowOffsetY = 1;
     context.fill();
+    context.shadowColor = "transparent";
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
     if (stroke) {
       context.strokeStyle = stroke;
       context.lineWidth = 0.7;
@@ -864,13 +870,13 @@
       if (index === 0) context.moveTo(screen.x, screen.y);
       else context.lineTo(screen.x, screen.y);
     });
-    context.strokeStyle = "#FFFFFF";
-    context.lineWidth = 8;
+    context.strokeStyle = engine.state.activeTime === "1am" ? "#37556B" : "#F5FBFF";
+    context.lineWidth = 11;
     context.lineJoin = "round";
     context.lineCap = "round";
     context.stroke();
     context.strokeStyle = palette.canal;
-    context.lineWidth = 5;
+    context.lineWidth = 7;
     context.stroke();
   }
 
@@ -879,7 +885,7 @@
   }
 
   function drawStreetLampDots() {
-    if (engine.state.activeTime !== "10pm") return;
+    if (engine.state.activeTime === "5pm") return;
     engine.state.edges
       .filter((edge) => edge.roadType === "arterial" && edge.L <= 0.25 && !edge.blocked)
       .forEach((edge) => {
@@ -888,10 +894,13 @@
         [0.2, 0.5, 0.8].forEach((ratio) => {
           const point = pointAtPolylineDistance(points, length * ratio);
           context.beginPath();
-          context.arc(point.x, point.y, 2, 0, Math.PI * 2);
-          context.fillStyle = "#FFF3D6";
+          context.shadowColor = MAP_PALETTES[engine.state.activeTime].lamp;
+          context.shadowBlur = engine.state.activeTime === "1am" ? 11 : 8;
+          context.arc(point.x, point.y, engine.state.activeTime === "1am" ? 2.6 : 2.2, 0, Math.PI * 2);
+          context.fillStyle = MAP_PALETTES[engine.state.activeTime].lamp;
           context.fill();
-          context.strokeStyle = "#C7A66D";
+          context.shadowBlur = 0;
+          context.strokeStyle = engine.state.activeTime === "1am" ? "#D1FAE5" : "#C79339";
           context.lineWidth = 0.8;
           context.stroke();
         });
@@ -1054,9 +1063,9 @@
 
   function edgeRiskColor(edge) {
     const risk = engine.computeRisk(edge);
-    if (risk <= 0.25) return COLORS.green;
-    if (risk <= 0.50) return COLORS.amber;
-    return COLORS.red;
+    if (risk <= 0.25) return engine.state.activeTime === "1am" ? "#34D399" : "#059669";
+    if (risk <= 0.50) return engine.state.activeTime === "1am" ? "#FBBF24" : "#D97706";
+    return engine.state.activeTime === "1am" ? "#FB7185" : "#E11D48";
   }
 
   function getScreenEdgePolyline(edge) {
@@ -1182,7 +1191,7 @@
     }
     context.lineCap = "round";
     context.lineJoin = "round";
-    context.strokeStyle = COLORS.white;
+    context.strokeStyle = MAP_PALETTES[engine.state.activeTime].roadCasing;
     context.lineWidth = width + 3;
     context.setLineDash([]);
     traceRoundedPolyline(points, Math.min(7, width * 1.5));
@@ -1248,9 +1257,10 @@
   }
 
   function routeColor(route) {
-    if (route.avgRisk <= 0.25) return COLORS.green;
-    if (route.avgRisk <= 0.50) return COLORS.amber;
-    return COLORS.red;
+    const safeRouteThreshold = engine.state.activeTime === "1am" ? 0.30 : 0.25;
+    if (route.avgRisk <= safeRouteThreshold) return engine.state.activeTime === "1am" ? "#34D399" : "#059669";
+    if (route.avgRisk <= 0.50) return engine.state.activeTime === "1am" ? "#FBBF24" : "#D97706";
+    return engine.state.activeTime === "1am" ? "#FB7185" : "#E11D48";
   }
 
   function drawChevron(x, y, angle, color) {
@@ -1278,12 +1288,15 @@
     context.lineCap = "round";
     context.lineJoin = "round";
     context.setLineDash([]);
-    context.strokeStyle = COLORS.white;
-    context.lineWidth = 9;
+    context.strokeStyle = engine.state.activeTime === "1am" ? "rgba(191,219,254,0.35)" : "rgba(255,255,255,0.97)";
+    context.lineWidth = 11;
+    context.shadowColor = color;
+    context.shadowBlur = 12;
     traceRoundedPolyline(points, 7);
     context.stroke();
+    context.shadowBlur = 0;
     context.strokeStyle = color;
-    context.lineWidth = 4.2;
+    context.lineWidth = 5.2;
     traceRoundedPolyline(points, 7);
     context.stroke();
     for (let distance = phase + 12; distance < length - 10; distance += 28) {
@@ -1522,36 +1535,63 @@
 
   function drawPin(point, color, label) {
     context.save();
+    context.shadowColor = "rgba(15, 23, 42, 0.28)";
+    context.shadowBlur = 8;
+    context.shadowOffsetY = 3;
     context.fillStyle = COLORS.white;
     context.beginPath();
-    context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 13, 0, Math.PI * 2);
     context.fill();
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
     context.fillStyle = color;
     context.beginPath();
-    context.arc(point.x, point.y, 7, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 9.5, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = COLORS.white;
+    context.beginPath();
+    context.moveTo(point.x - 3, point.y - 4);
+    context.lineTo(point.x + 5, point.y);
+    context.lineTo(point.x - 3, point.y + 4);
+    context.closePath();
     context.fill();
     context.fillStyle = COLORS.white;
     context.font = "700 8px Segoe UI, system-ui, sans-serif";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(label, point.x, point.y + 0.3);
+    if (label) context.fillText(label, point.x, point.y + 0.3);
     context.restore();
   }
 
   function drawDestination(point) {
     context.save();
+    context.shadowColor = "rgba(15, 23, 42, 0.28)";
+    context.shadowBlur = 8;
+    context.shadowOffsetY = 3;
     context.fillStyle = COLORS.white;
     context.beginPath();
-    context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 13, 0, Math.PI * 2);
     context.fill();
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
     context.strokeStyle = COLORS.blue;
-    context.lineWidth = 2;
+    context.lineWidth = 1.8;
     context.beginPath();
-    context.arc(point.x, point.y, 7, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 9, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = COLORS.blue;
+    context.lineWidth = 1.8;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(point.x - 3.2, point.y + 4);
+    context.lineTo(point.x - 3.2, point.y - 5);
     context.stroke();
     context.fillStyle = COLORS.blue;
     context.beginPath();
-    context.arc(point.x, point.y, 2.4, 0, Math.PI * 2);
+    context.moveTo(point.x - 2, point.y - 5);
+    context.lineTo(point.x + 5, point.y - 3);
+    context.lineTo(point.x - 2, point.y - 1);
+    context.closePath();
     context.fill();
     context.restore();
   }
@@ -1572,21 +1612,75 @@
   function drawHaven(node) {
     const point = pointFor(node);
     const open = OPEN_HAVENS.get(node.id);
+    const color = HAVEN_COLORS[HAVENS.indexOf(node) % HAVEN_COLORS.length];
     context.save();
+    context.shadowColor = "rgba(15, 23, 42, 0.18)";
+    context.shadowBlur = 6;
+    context.shadowOffsetY = 2;
     context.fillStyle = open ? COLORS.white : "#E8E9E8";
-    context.strokeStyle = open ? COLORS.green : "#9AA0A3";
-    context.lineWidth = 1.4;
+    context.strokeStyle = open ? color : "#9AA0A3";
+    context.lineWidth = 1.5;
     context.beginPath();
-    context.roundRect(point.x - 10, point.y - 9, 20, 18, 5);
+    context.roundRect(point.x - 13, point.y - 12, 26, 24, 8);
     context.fill();
     context.stroke();
-    context.fillStyle = open ? COLORS.green : "#858B8E";
-    context.font = node.code.length > 1
-      ? "700 7px Segoe UI, system-ui, sans-serif"
-      : "700 9px Segoe UI, system-ui, sans-serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(node.code, point.x, point.y + 0.4);
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+    context.strokeStyle = open ? color : "#858B8E";
+    context.fillStyle = open ? color : "#858B8E";
+    context.lineWidth = 1.8;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    if (node.type === "Hospital") {
+      context.beginPath();
+      context.roundRect(point.x - 7, point.y - 7, 14, 14, 3);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(point.x, point.y - 4);
+      context.lineTo(point.x, point.y + 4);
+      context.moveTo(point.x - 4, point.y);
+      context.lineTo(point.x + 4, point.y);
+      context.stroke();
+    } else if (node.type === "Pharmacy") {
+      context.beginPath();
+      context.moveTo(point.x - 5, point.y);
+      context.lineTo(point.x + 5, point.y);
+      context.moveTo(point.x, point.y - 5);
+      context.lineTo(point.x, point.y + 5);
+      context.stroke();
+    } else if (node.type === "Metro") {
+      context.beginPath();
+      context.roundRect(point.x - 6, point.y - 7, 12, 12, 3);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(point.x - 3, point.y - 3);
+      context.lineTo(point.x + 3, point.y - 3);
+      context.moveTo(point.x - 3, point.y + 1);
+      context.lineTo(point.x + 3, point.y + 1);
+      context.moveTo(point.x - 4, point.y + 7);
+      context.lineTo(point.x - 2, point.y + 5);
+      context.moveTo(point.x + 4, point.y + 7);
+      context.lineTo(point.x + 2, point.y + 5);
+      context.stroke();
+    } else {
+      context.beginPath();
+      context.roundRect(point.x - 6, point.y - 7, 9, 14, 2);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(point.x + 3, point.y - 4);
+      context.lineTo(point.x + 6, point.y - 1);
+      context.lineTo(point.x + 6, point.y + 4);
+      context.moveTo(point.x - 3, point.y - 3);
+      context.lineTo(point.x, point.y - 3);
+      context.stroke();
+    }
+    if (!open) {
+      context.globalAlpha = 0.55;
+      context.beginPath();
+      context.moveTo(point.x - 6, point.y - 7);
+      context.lineTo(point.x + 6, point.y + 7);
+      context.stroke();
+    }
     context.restore();
   }
 
@@ -1623,13 +1717,32 @@
     if (!mapState.walkerPoint) return;
     const point = pointFor(mapState.walkerPoint);
     context.save();
+    const directionX = mapState.walkerPoint.dx || 1;
+    const directionY = mapState.walkerPoint.dy || 0;
+    const angle = Math.atan2(directionY, directionX);
+    if (mapState.walking) {
+      context.save();
+      context.translate(point.x, point.y);
+      context.rotate(angle);
+      context.fillStyle = "rgba(37, 99, 235, 0.13)";
+      context.beginPath();
+      context.moveTo(4, 0);
+      context.lineTo(31, -13);
+      context.arc(0, 0, 34, -0.42, 0.42);
+      context.closePath();
+      context.fill();
+      context.restore();
+    }
+    context.shadowColor = "rgba(37, 99, 235, 0.55)";
+    context.shadowBlur = 12;
     context.fillStyle = COLORS.white;
     context.strokeStyle = COLORS.blue;
-    context.lineWidth = 2;
+    context.lineWidth = 2.5;
     context.beginPath();
-    context.arc(point.x, point.y, 8, 0, Math.PI * 2);
+    context.arc(point.x, point.y, mapState.walking ? 9 : 8, 0, Math.PI * 2);
     context.fill();
     context.stroke();
+    context.shadowBlur = 0;
     context.fillStyle = COLORS.blue;
     context.beginPath();
     context.arc(point.x, point.y, 4, 0, Math.PI * 2);
@@ -2001,7 +2114,12 @@
         if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
           throw new TypeError("Walker position must contain finite x and y coordinates.");
         }
-        mapState.walkerPoint = { x: point.x, y: point.y };
+        mapState.walkerPoint = {
+          x: point.x,
+          y: point.y,
+          dx: Number.isFinite(point.dx) ? point.dx : 1,
+          dy: Number.isFinite(point.dy) ? point.dy : 0
+        };
       }
       render();
     },
@@ -2069,6 +2187,14 @@
   const routeTab = document.getElementById("tab-routes");
   const safeStopTab = document.getElementById("tab-safestop");
   const modelTab = document.getElementById("tab-model");
+  const navigationBannerElement = document.getElementById("navigation-banner");
+  const issueModalElement = document.getElementById("issue-modal");
+  const navigationStatusElement = document.getElementById("navigation-status");
+  const navigationEtaElement = document.getElementById("navigation-eta");
+  const navigationSafetyElement = document.getElementById("navigation-safety");
+  const navigationProgressElement = document.getElementById("navigation-progress");
+  const navigationProgressTrackElement = navigationBannerElement.querySelector('[role="progressbar"]');
+  const navigationProgressLabelElement = document.getElementById("navigation-progress-label");
   const nodesForSelect = Object.values(engine.NODES).filter((node) => node.kind !== "haven");
   let startSelect;
   let destinationSelect;
@@ -2081,6 +2207,22 @@
   let routeSummaryScoreTrack;
   let routeSummaryScoreFill;
   let routeSummaryPill;
+  let routeChoiceList;
+  let routeChoiceFlow;
+  let startRouteButton;
+  let navigationActions;
+  let navigationPauseButton;
+  let navigationBanner;
+  let navigationStatus;
+  let navigationEta;
+  let navigationSafety;
+  let navigationProgress;
+  let navigationProgressTrack;
+  let navigationProgressLabel;
+  let navigationActive = false;
+  let navigationPaused = false;
+  let navigationRoute = null;
+  let issueModal;
   let toastTimer = 0;
   let handlePointer = null;
   let ignoreNextHandleClick = false;
@@ -2098,10 +2240,25 @@
     return (Math.round((value + Number.EPSILON) * scale) / scale).toFixed(precision);
   }
 
+  function displaySafetyScore(avgRisk) {
+    return Math.max(0, Math.min(100, Math.floor((1 - avgRisk) * 100 + 1e-9)));
+  }
+
   function makeButton(text, className) {
     const button = makeElement("button", className || "button button-outline", text);
     button.type = "button";
     return button;
+  }
+
+  function factorIcon(label) {
+    const icons = {
+      Lighting: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.5.35 1 1.25 1 2.25h6c0-1 .5-1.9 1-2.25A7 7 0 0 0 12 2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      "Crowd activity": '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.75"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20m2-9a2.5 2.5 0 1 0 0-5m1 8a4 4 0 0 1 3 3.9V20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>',
+      "Open visibility": '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.75"/></svg>',
+      "Nearby open places": '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3V10Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M8 20v-6h8v6m-8-9h.01M12 11h.01M16 11h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>',
+      "Recent safety reports": '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4m0 4h.01M10.3 3.8 2.9 17a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3l-7.4-13.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    return icons[label] || "";
   }
 
   function persistLocalState() {
@@ -2129,8 +2286,53 @@
 
   function buildPlannerPanel() {
     routePanel.replaceChildren();
+    navigationBanner = navigationBannerElement;
+    issueModal = issueModalElement;
+    navigationStatus = navigationStatusElement;
+    navigationEta = navigationEtaElement;
+    navigationSafety = navigationSafetyElement;
+    navigationProgress = navigationProgressElement;
+    navigationProgressTrack = navigationProgressTrackElement;
+    navigationProgressLabel = navigationProgressLabelElement;
 
-    const body = makeElement("div", "planner-body sheet-extra");
+    const body = makeElement("div", "planner-body");
+    routeChoiceFlow = makeElement("section", "route-choice-flow");
+    routeChoiceList = makeElement("div", "route-choice-list");
+    routeChoiceList.setAttribute("role", "radiogroup");
+    routeChoiceList.setAttribute("aria-label", "Choose a walking route");
+    startRouteButton = makeButton("", "button button-primary start-route-button full-width");
+    startRouteButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5 20 12 4.5 4.5l2.4 7.5-2.4 7.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M6.9 12H20" stroke="#fff" stroke-width="1.75" stroke-linecap="round"/></svg><span>Start Route</span>';
+    startRouteButton.addEventListener("click", startRouteNavigation);
+    const routeContext = makeElement("div", "route-choice-footer");
+    routeContext.append(startRouteButton);
+    if (timeContext) {
+      timeContext.hidden = false;
+      timeContext.classList.add("route-context-line");
+      routeChoiceFlow.appendChild(timeContext);
+    }
+    routeChoiceFlow.append(routeChoiceList, routeContext);
+
+    navigationActions = makeElement("section", "navigation-actions");
+    navigationPauseButton = makeButton("Pause", "button button-nav-action");
+    navigationPauseButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Pause</span>';
+    navigationPauseButton.addEventListener("click", () => {
+      dispatchNavigationEvent(navigationPaused ? "safepath:navigation-resume" : "safepath:navigation-pause");
+    });
+    navigationActions.hidden = true;
+    const drift = makeButton("Test Drift", "button button-nav-action");
+    drift.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 18 10 6l4 11 5-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="18" r="2" fill="currentColor"/><circle cx="19" cy="6" r="2" fill="currentColor"/></svg><span>Test Drift</span>';
+    drift.addEventListener("click", () => dispatchNavigationEvent("safepath:navigation-drift"));
+    const reportIssue = makeButton("Report Issue", "button button-nav-action");
+    reportIssue.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4m0 4h.01M10.3 3.8 2.9 17a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3l-7.4-13.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Report Issue</span>';
+    reportIssue.addEventListener("click", openIssueSheet);
+    const safeStop = makeButton("Safe Stop", "button button-nav-action");
+    safeStop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 9h6m-3-3v6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>Safe Stop</span>';
+    safeStop.addEventListener("click", () => dispatchNavigationEvent("safepath:navigation-safe-stop"));
+    const endRoute = makeButton("End Route", "button button-end-route");
+    endRoute.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.75"/></svg><span>End Route</span>';
+    endRoute.addEventListener("click", endRouteNavigation);
+    navigationActions.append(navigationPauseButton, drift, reportIssue, safeStop, endRoute);
+
     const endpoints = makeElement("div", "planner-endpoints");
     const start = createField("From", "planner-start");
     const swap = makeButton("", "planner-swap");
@@ -2166,18 +2368,17 @@
       presets.appendChild(button);
     });
     preference.append(preferenceHead, alphaLabel, alphaSlider, presets);
+    preference.classList.add("sheet-extra");
+    endpoints.classList.add("sheet-extra");
 
     explanation = makeElement("p", "planner-explanation");
+    explanation.classList.add("sheet-extra");
     inspector = makeElement("section", "road-inspector-card");
     inspector.id = "road-inspector";
     inspector.setAttribute("aria-label", "Selected road inspector");
+    inspector.classList.add("sheet-extra");
 
-    body.appendChild(endpoints);
-    if (timeContext) {
-      timeContext.hidden = false;
-      body.appendChild(timeContext);
-    }
-    body.append(preference, explanation, inspector);
+    body.append(routeChoiceFlow, navigationActions, endpoints, preference, explanation, inspector);
     routePanel.appendChild(body);
 
     startSelect = start.select;
@@ -2199,6 +2400,195 @@
       renderer.render();
       persistLocalState();
     });
+    updateRouteChoices();
+  }
+
+  function routeChoiceIcon(preset) {
+    const icons = {
+      safest: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 7.8-7 10-4-2.2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      balanced: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="m14.8 9.2-2.1 4.1-4.1 2.1 2.1-4.1 4.1-2.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+      fastest: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m13.5 2.8-9 11h6l-.5 7.4 9.5-12h-6.2l.2-6.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+    };
+    return icons[preset];
+  }
+
+  function updateRouteChoices() {
+    if (!routeChoiceList || !startSelect || !destinationSelect) return;
+    const startId = startSelect.value || mapState.startNodeId || "S";
+    const destinationId = destinationSelect.value || mapState.destinationId || "D";
+    const presets = [
+      { label: "Safest", key: "safest", alpha: 0.3 },
+      { label: "Balanced", key: "balanced", alpha: 0.5 },
+      { label: "Fastest", key: "fastest", alpha: 1 }
+    ];
+    const fastest = engine.runDijkstra(startId, destinationId, 1);
+    routeChoiceList.replaceChildren();
+    presets.forEach((preset) => {
+      const route = engine.runDijkstra(startId, destinationId, preset.alpha);
+      const score = route.pathNodes.length ? displaySafetyScore(route.avgRisk) : 0;
+      const button = makeButton("", `route-choice-card route-choice-${preset.key}`);
+      button.dataset.alpha = String(preset.alpha);
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", String(engine.state.alpha === preset.alpha));
+      button.classList.toggle("is-selected", engine.state.alpha === preset.alpha);
+      const top = makeElement("span", "route-choice-top");
+      const icon = makeElement("span", "route-choice-icon");
+      icon.innerHTML = routeChoiceIcon(preset.key);
+      top.append(icon, makeElement("strong", "", preset.label));
+      const ring = makeElement("span", "route-score-ring", String(score));
+      ring.style.setProperty("--route-score", `${score}%`);
+      ring.setAttribute("aria-label", `${score} out of 100 safety rating`);
+      const detail = makeElement("span", "route-choice-detail",
+        route.pathNodes.length ? describeRoute(route.pathNodes) : "Unavailable");
+      const meta = makeElement("span", "route-choice-meta",
+        route.pathNodes.length ? `${route.totalTime} min` : "Road closed");
+      const delta = route.pathNodes.length && fastest.pathNodes.length
+        ? preset.key === "fastest" ? "Quickest" : `${Math.max(0, route.totalTime - fastest.totalTime)} min · ${
+          Math.round(Math.max(0, Math.min(100,
+            fastest.avgRisk > 0 ? (fastest.avgRisk - route.avgRisk) / fastest.avgRisk * 100 : 0
+          )))}% safer`
+        : "No route";
+      const chip = makeElement("span", "route-choice-delta", delta);
+      button.append(top, ring, detail, meta, chip);
+      button.disabled = !route.pathNodes.length;
+      button.addEventListener("click", () => {
+        engine.setAlpha(preset.alpha);
+        updatePlanner();
+        renderer.render();
+        persistLocalState();
+      });
+      routeChoiceList.appendChild(button);
+    });
+  }
+
+  function dispatchNavigationEvent(name, detail) {
+    root.dispatchEvent(new root.CustomEvent(name, { detail: detail || {} }));
+  }
+
+  function startRouteNavigation() {
+    const route = engine.runDijkstra(mapState.startNodeId, mapState.destinationId, engine.state.alpha);
+    if (route.pathNodes.length < 2) {
+      showToast("No open walking route is available.");
+      return;
+    }
+    navigationActive = true;
+    navigationPaused = false;
+    navigationRoute = route;
+    shell.classList.add("navigation-active");
+    routeChoiceFlow.hidden = true;
+    navigationActions.hidden = false;
+    navigationBanner.hidden = false;
+    setSheetExpanded(false);
+    updateNavigationBanner({ walking: true, paused: false, progress: 0 });
+    dispatchNavigationEvent("safepath:navigation-start", { pathNodes: route.pathNodes });
+  }
+
+  function endRouteNavigation() {
+    navigationActive = false;
+    navigationPaused = false;
+    navigationRoute = null;
+    shell.classList.remove("navigation-active");
+    navigationBanner.hidden = true;
+    routeChoiceFlow.hidden = false;
+    navigationActions.hidden = true;
+    dispatchNavigationEvent("safepath:navigation-end");
+    showToast("Route ended.");
+    root.requestAnimationFrame(() => renderer.render());
+  }
+
+  function updateNavigationBanner(detail) {
+    if (!navigationBanner || !navigationActive) return;
+    if (detail && typeof detail.paused === "boolean") navigationPaused = detail.paused;
+    if (detail && detail.pathNodes) {
+      navigationRoute = engine.runDijkstra(mapState.startNodeId, mapState.destinationId, engine.state.alpha);
+    }
+    const route = navigationRoute || engine.runDijkstra(
+      mapState.startNodeId, mapState.destinationId, engine.state.alpha
+    );
+    if (!route.pathNodes.length) {
+      navigationStatus.textContent = "Route unavailable";
+      navigationEta.textContent = "Choose another route";
+      return;
+    }
+    const progress = Math.max(0, Math.min(1, Number(detail && detail.progress) || 0));
+    const remaining = Math.max(0, Math.ceil(route.totalTime * (1 - progress)));
+    const score = displaySafetyScore(route.avgRisk);
+    navigationStatus.textContent = `${navigationPaused ? "Paused" : "Walking"} via ${
+      describeRoute(route.pathNodes).replace(/^Main Road via /, "")
+    }`;
+    navigationEta.textContent = `${remaining} min left`;
+    navigationSafety.textContent = `${score} / 100 Safe`;
+    navigationProgress.style.width = `${progress * 100}%`;
+    navigationProgressTrack.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+    navigationProgressLabel.textContent = `${Math.round(progress * 100)}%`;
+    navigationPauseButton.innerHTML = navigationPaused
+      ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></svg><span>Resume</span>'
+      : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Pause</span>';
+  }
+
+  function nearestNavigationEdge() {
+    const route = engine.runDijkstra(mapState.startNodeId, mapState.destinationId, engine.state.alpha);
+    const point = renderer.state.walkerPoint;
+    if (!route.pathEdges.length) return null;
+    if (!point) return route.pathEdges[0];
+    return route.pathEdges.reduce((nearest, edge) => {
+      const distance = engine.pointToPolylineDistMeters(point.x, point.y, engine.getEdgePolyline(edge), 1);
+      return !nearest || distance < nearest.distance ? { edge, distance } : nearest;
+    }, null).edge;
+  }
+
+  function openIssueSheet() {
+    const edge = nearestNavigationEdge();
+    if (!edge) {
+      showToast("No current road is available to report.");
+      return;
+    }
+    const card = issueModal.querySelector(".modal-card");
+    card.replaceChildren();
+    const title = makeElement("h2", "", "Report a road issue");
+    title.id = "issue-title";
+    card.setAttribute("aria-labelledby", "issue-title");
+    card.append(title, makeElement("p", "issue-street-name", edge.name));
+    const report = makeButton("Report a safety concern", "button button-outline full-width");
+    report.addEventListener("click", () => {
+      const result = engine.reportIncidentOnEdge(edge.id);
+      root.dispatchEvent(new root.CustomEvent("safepath:incident-reported", {
+        detail: { edgeName: edge.name, report: result }
+      }));
+      if (root.SafePathApi) root.SafePathApi.recordIncident(edge.id);
+      finishIssueReport("Report saved — route updated for your safety.");
+    });
+    const lighting = makeButton("Street feels dark", "button button-outline full-width");
+    lighting.addEventListener("click", () => {
+      edge.L = 0.9;
+      afterRoadChange();
+      if (root.SafePathApi) root.SafePathApi.syncEdge(edge);
+      finishIssueReport("Lighting concern saved — route updated.");
+    });
+    const closure = makeButton("Road is closed", "button button-outline full-width");
+    closure.addEventListener("click", () => {
+      edge.blocked = true;
+      afterRoadChange();
+      if (root.SafePathApi) root.SafePathApi.syncEdge(edge);
+      finishIssueReport("Road closure saved — route updated.");
+    });
+    const cancel = makeButton("Cancel", "button button-quiet full-width");
+    cancel.addEventListener("click", closeIssueSheet);
+    card.append(report, lighting, closure, cancel);
+    issueModal.hidden = false;
+    report.focus();
+  }
+
+  function finishIssueReport(message) {
+    closeIssueSheet();
+    updateRouteChoices();
+    renderer.render();
+    showToast(message);
+  }
+
+  function closeIssueSheet() {
+    issueModal.hidden = true;
+    if (navigationActive) navigationPauseButton.focus({ preventScroll: true });
   }
 
   function createPeekHeader() {
@@ -2294,7 +2684,7 @@
     routeSummaryTitle.textContent = describeRoute(path);
     routeSummaryTime.textContent = `Walking ${route.totalTime} min`;
     routeSummaryTime.setAttribute("aria-label", `Walking time ${route.totalTime} minutes`);
-    const safetyScore = Math.max(0, Math.min(100, Math.floor((1 - route.avgRisk) * 100)));
+    const safetyScore = displaySafetyScore(route.avgRisk);
     const safetyLabel = route.avgRisk > 0.5 ? "Higher risk" : route.avgRisk > 0.25 ? "Moderate" : "Safe";
     routeSummarySafety.textContent = `${safetyScore} / 100 · ${safetyLabel}`;
     routeSummarySafety.className = "route-peek-safety";
@@ -2319,9 +2709,9 @@
       : 0;
     const extraMinutes = route.totalTime - fastest.totalTime;
     routeSummaryPill.textContent = reduction >= 1 && extraMinutes > 0
-      ? `${extraMinutes} min longer · ${Math.round(reduction)}% lower risk than shortest lane`
+      ? `+${extraMinutes} min · ${Math.round(reduction)}% safer`
       : extraMinutes > 0
-        ? `${extraMinutes} min longer than shortest lane`
+        ? `+${extraMinutes} min`
         : "Fastest available route";
   }
 
@@ -2341,7 +2731,10 @@
 
   function meterRow(label, value, readoutText) {
     const row = makeElement("div", "road-meter");
-    const name = makeElement("span", "road-meter-label", label);
+    const name = makeElement("span", "road-meter-label");
+    const icon = makeElement("span", "risk-factor-icon");
+    icon.innerHTML = factorIcon(label);
+    name.append(icon, makeElement("span", "", label));
     const track = makeElement("span", "road-meter-track");
     const fill = makeElement("i");
     fill.style.width = `${Math.max(0, Math.min(1, value)) * 100}%`;
@@ -2436,6 +2829,7 @@
     updatePeekHeader();
     updateExplanation();
     updateAlphaControls();
+    updateRouteChoices();
     renderInspector();
     renderer.render();
   }
@@ -2469,6 +2863,7 @@
     updatePeekHeader();
     updateExplanation();
     updateAlphaControls();
+    updateRouteChoices();
     renderInspector();
   }
 
@@ -2554,6 +2949,14 @@
   }
 
   function resetAllState() {
+    navigationActive = false;
+    navigationPaused = false;
+    navigationRoute = null;
+    if (navigationBanner) navigationBanner.hidden = true;
+    if (routeChoiceFlow) routeChoiceFlow.hidden = false;
+    if (navigationActions) navigationActions.hidden = true;
+    shell.classList.remove("navigation-active");
+    dispatchNavigationEvent("safepath:navigation-end");
     engine.reset();
     engine.setAlpha(0.3);
     mapState.startNodeId = "S";
@@ -2661,6 +3064,15 @@
   safeStopButton.removeAttribute("aria-haspopup");
   safeStopButton.removeAttribute("aria-controls");
   safeStopButton.addEventListener("click", enterSafeStop);
+  issueModalElement.addEventListener("click", (event) => {
+    if (event.target === issueModalElement) closeIssueSheet();
+  });
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && issueModalElement && !issueModalElement.hidden) closeIssueSheet();
+  });
+  root.addEventListener("safepath:walk-state", (event) => {
+    if (navigationActive) updateNavigationBanner(event.detail || {});
+  });
   [routeTab, safeStopTab, document.getElementById("tab-companion"), modelTab].forEach((tab) => {
     tab.addEventListener("click", updateAfterTabChange);
   });
@@ -2685,6 +3097,7 @@
   renderer.render = function () {
     initialRender();
     updatePeekHeader();
+    if (navigationActive) updateNavigationBanner();
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
@@ -2887,6 +3300,16 @@
     button.setAttribute("aria-label", label);
   }
 
+  function havenGlyphSvg(type) {
+    const glyphs = {
+      Metro: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 17V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v10H6Zm0 0-2 3m14-3 2 3M9 8h6m-6 4h6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      Pharmacy: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      Hospital: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V5h14v15M9 20v-5h6v5M12 8v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      "Fuel Pump": '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V5h9v15M4 20h12m-9-12h5m4-1 3 2v6a2 2 0 0 0 4 0v-6l-2-2m-1 7h1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    return glyphs[type] || "";
+  }
+
   function renderSafeHavenRows() {
     if (!havenList) return;
     const ranked = getRankedHavens(mapState.userNodeId);
@@ -2901,7 +3324,8 @@
       row.classList.toggle("is-top-haven", isTop);
       row.classList.toggle("is-previewing", mapState.previewHavenId === haven.id);
 
-      const badge = makeElement("span", `haven-icon${haven.open ? "" : " is-closed"}`, haven.code);
+      const badge = makeElement("span", `haven-icon${haven.open ? "" : " is-closed"}`);
+      badge.innerHTML = havenGlyphSvg(haven.type);
       const copy = makeElement("span", "haven-ranking-copy");
       copy.appendChild(makeElement("strong", "", haven.name));
       copy.appendChild(makeElement("small", "",
@@ -3128,6 +3552,18 @@
     renderer.setWalkerPoint(point);
     renderDeviationAlert();
     updateCompanionReadouts(route);
+    announceWalkState();
+  }
+
+  function announceWalkState() {
+    root.dispatchEvent(new root.CustomEvent("safepath:walk-state", {
+      detail: {
+        walking: companionState.walkActive,
+        paused: companionState.walkPaused,
+        progress: companionState.walkProgress,
+        pathNodes: getCompanionRoute().pathNodes
+      }
+    }));
   }
 
   function renderDeviationAlert() {
@@ -3223,6 +3659,7 @@
     scheduleWalkFrame();
     startCheckinCountdown();
     updateWalkControls();
+    announceWalkState();
   }
 
   function pauseWalk() {
@@ -3233,6 +3670,7 @@
     stopCheckinCountdown();
     updateWalkControls();
     updateCompanionReadouts(getCompanionRoute());
+    announceWalkState();
   }
 
   function scheduleWalkFrame() {
@@ -3252,6 +3690,7 @@
         renderer.setWalking(false);
         stopCheckinCountdown();
         updateWalkControls();
+        announceWalkState();
         return;
       }
       companionState.walkFrame = root.requestAnimationFrame(tick);
@@ -3301,6 +3740,7 @@
     renderDeviationAlert();
     updateWalkControls();
     updateCompanionReadouts(getCompanionRoute());
+    announceWalkState();
   }
 
   function simulateDrift() {
@@ -3334,6 +3774,7 @@
       distanceFromRoute(right, route) - distanceFromRoute(left, route))[0];
     updateDeviation(drift, route);
     updateWalkControls();
+    announceWalkState();
   }
 
   function updateWalkControls() {
@@ -3613,6 +4054,15 @@
   function buildCompanionPanel() {
     companionPanel.replaceChildren();
     const body = makeElement("div", "companion-body");
+    const sosCard = makeElement("section", "companion-card companion-sos-card");
+    sosCard.append(
+      makeElement("div", "companion-sos-copy", "For an immediate emergency, call 112 directly."),
+    );
+    const safetySos = makeButton("Emergency SOS", "button button-sos-primary full-width");
+    safetySos.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4m0 4h.01M10.3 3.8 2.9 17a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3l-7.4-13.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Emergency SOS</span>';
+    safetySos.addEventListener("click", openSosModal);
+    sosCard.appendChild(safetySos);
+
     const contactsCard = makeElement("section", "companion-card");
     contactsCard.append(
       makeElement("h2", "companion-section-title", "Trusted contacts"),
@@ -3737,9 +4187,10 @@
       );
       const actions = makeElement("span", "companion-helpline-actions");
       line.numbers.forEach((number) => {
-        const dial = makeElement("a", "button button-outline helpline-action", `Call ${number}`);
+        const dial = makeElement("a", "button button-outline helpline-action");
         dial.href = `tel:${number}`;
         dial.setAttribute("aria-label", `Call ${line.label}: ${number}`);
+        dial.innerHTML = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 3.5h2.9l1.4 4.1-2 1.5a14.8 14.8 0 0 0 5.4 5.4l1.5-2 4.1 1.4v2.9a2 2 0 0 1-2.2 2C10.7 18 6 13.3 5.2 5.7a2 2 0 0 1 2-2.2Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Call ${number}</span>`;
         const copy = makeButton(`Copy ${number}`, "button button-quiet helpline-action");
         copy.addEventListener("click", () => copyText(number, `${number} copied.`));
         actions.append(dial, copy);
@@ -3757,7 +4208,7 @@
     const havenStatusList = makeElement("div", "companion-haven-list");
     havenCard.appendChild(havenStatusList);
 
-    body.append(contactsCard, shareCard, walkCard, checkinCard, helplineCard, havenCard);
+    body.append(sosCard, contactsCard, shareCard, walkCard, checkinCard, helplineCard, havenCard);
     companionPanel.replaceChildren(body);
     mapDeviationAlert.replaceChildren();
     const mapAlertMessage = makeElement("strong", "deviation-alert-message");
@@ -4281,6 +4732,23 @@
       if (!companionState.walkActive || !event.detail) return;
       if (!companionState.walkPaused) pauseWalk();
       updateDeviation(event.detail, getCompanionRoute());
+    });
+    root.addEventListener("safepath:navigation-start", () => startWalk());
+    root.addEventListener("safepath:navigation-pause", () => pauseWalk());
+    root.addEventListener("safepath:navigation-resume", () => startWalk());
+    root.addEventListener("safepath:navigation-drift", () => {
+      if (!companionState.walkActive) startWalk();
+      simulateDrift();
+    });
+    root.addEventListener("safepath:navigation-end", () => resetWalk());
+    root.addEventListener("safepath:navigation-safe-stop", () => {
+      if (companionState.walkActive && !companionState.walkPaused) pauseWalk();
+      const nearest = nearestGraphNode(companionState.walkPoint || engine.NODES[mapState.startNodeId]);
+      if (nearest) {
+        mapState.userNodeId = nearest.id;
+        engine.state.safeStopUserNodeId = nearest.id;
+      }
+      document.getElementById("tab-safestop").click();
     });
     ["tab-routes", "tab-safestop", "tab-companion", "tab-model"].forEach((id) => {
       document.getElementById(id).addEventListener("click", () => {
