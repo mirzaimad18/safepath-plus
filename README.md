@@ -129,7 +129,7 @@ All equations, 12/12 verification checks, and JSON export live inside the dedica
 - **Verified helplines:** The displayed numbers were checked against the [Government of Uttar Pradesh emergency services directory](https://up.gov.in/en/page/emergency-services) and the [Ministry of Women and Child Development Women Helpline page](https://wcd.gov.in/public/women/help) on 22 December 2026. Directories and service availability can change; confirm current official guidance before relying on them.
 - **No dispatch or live sharing:** SOS is a local simulation. Trusted contacts are stored only in this browser; no message, call, or location is sent. The trip hash is simulated and does not provide live tracking.
 - **No geographic calibration:** Canvas coordinates, graph-unit conversion, route times, Euclidean Voronoi cells, and the deviation threshold are not tied to GPS coordinates or measured walking conditions.
-- **No safety guarantee:** A high score is not a guarantee of safety, and a low score is not a prediction that an incident will occur.
+
 
 ### Production roadmap
 
