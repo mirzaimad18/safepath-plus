@@ -143,3 +143,5 @@ Replace the sample JSON adapter with validated OpenStreetMap street topology, Po
 - **Pan-India:** Use interoperable regional data providers, multilingual and accessible interfaces, consistent source/freshness metadata, privacy controls, and independent safety evaluation.
 
 The current build is intentionally dependency-free. The scalability path describes future work, not services already integrated.
+Its just a prototype.
+THANKS!
